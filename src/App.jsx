@@ -29,6 +29,10 @@ export default function App() {
   const [departureHour, setDepartureHour] = useState(8);
   const [aircraftModel, setAircraftModel] = useState("737-800");
 
+  // Input mode state
+  const [inputMode, setInputMode] = useState("manual"); // "manual" | "flight"
+  const [flightNumber, setFlightNumber] = useState("");
+
   // UI state
   const [analyzed, setAnalyzed] = useState(false);
   const [selectedSeat, setSelectedSeat] = useState(null);
@@ -82,6 +86,16 @@ export default function App() {
   }, [selectedSeat, aircraftModel, sunSideInfo]);
 
   const isReady = origin && destination && origin !== destination;
+
+  const handleFlightSelect = useCallback((flight) => {
+    setFlightNumber(flight.number);
+    setOrigin(flight.origin);
+    setDestination(flight.destination);
+    setDepartureHour(flight.departureHour);
+    setAircraftModel(flight.aircraftModel);
+    setAnalyzed(false);
+    setSelectedSeat(null);
+  }, []);
 
   const handleAnalyze = useCallback(() => {
     if (!isReady) return;
@@ -204,6 +218,10 @@ export default function App() {
                 onAircraftModelChange={setAircraftModel}
                 onAnalyze={handleAnalyze}
                 isReady={isReady}
+                inputMode={inputMode}
+                onInputModeChange={setInputMode}
+                flightNumber={flightNumber}
+                onFlightSelect={handleFlightSelect}
               />
 
               {analyzed && (
